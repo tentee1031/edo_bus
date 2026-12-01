@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="bg_page">#F4F7FB</color>
+    <color name="royal_blue">#1D4ED8</color>
+    <color name="royal_blue_dark">#1E3A8A</color>
+    <color name="ice_blue">#EFF6FF</color>
+    <color name="ice_blue_border">#BFDBFE</color>
+    <color name="border_gray">#CBD5E1</color>
+    <color name="tab_inactive_bg">#E2E8F0</color>
+    <color name="navy_dark">#0F172A</color>
+    <color name="text_muted">#475569</color>
+    <color name="text_light_gray">#94A3B8</color>
+    <color name="badge_amber_bg">#FEF3C7</color>
+    <color name="badge_amber_text">#92400E</color>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">エドバス</string>
+    <string name="widget_name">エドバス</string>
+    <string name="widget_description">江戸川大学の次のスクールバス発車時刻と残り時間を表示します</string>
+</resources>
