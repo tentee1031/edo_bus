@@ -167,7 +167,7 @@ class BusRepository(context: Context) {
 
             val parsedCalendar = mutableMapOf<String, String>()
             val parsedPdfLinks = mutableMapOf<String, String>()
-            val yearMonthPattern = Pattern.compile("(20\d{2})年(\d{1,2})月")
+            val yearMonthPattern = Pattern.compile("(20\\d{2})年(\\d{1,2})月")
 
             // Parse monthly schedule tables
             val tables = doc.select("table")
@@ -291,7 +291,7 @@ class BusRepository(context: Context) {
 
     private fun extractMinutes(text: String): List<Int> {
         return text.trim()
-            .split(Regex("\s+"))
+            .split(Regex("\\s+"))
             .mapNotNull { it.toIntOrNull() }
             .filter { it in 0..59 }
     }
