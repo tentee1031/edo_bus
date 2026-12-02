@@ -1,17 +1,18 @@
 package jp.ac.edogawa.buswidget
 
+import android.app.AlarmManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
-import android.app.AlarmManager
-import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -25,6 +26,7 @@ import jp.ac.edogawa.buswidget.data.BusRepository
 import jp.ac.edogawa.buswidget.data.Direction
 import jp.ac.edogawa.buswidget.data.PresetTimetables
 import jp.ac.edogawa.buswidget.widget.BusWidgetProvider
+import jp.ac.edogawa.buswidget.widget.WidgetUpdateService
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -77,7 +79,23 @@ class MainActivity : AppCompatActivity() {
             openExactAlarmSettings()
         }
 
-        // Auto-sync if today's date isn't cached yet
+        findViewById<Button>(R.id.btn_battery_opt).setOnClickListener {
+            requestIgnoreBatteryOptimizations()
+        }
+
+        findViewById<Button>(R.id.btn_toggle_realtime).setOnClickListener {
+            val nextEnabled = !repo.isRealtimeServiceEnabled()
+            repo.setRealtimeServiceEnabled(nextEnabled)
+            if (nextEnabled) {
+                WidgetUpdateService.start(this)
+                Toast.makeText(this, "リアルタイム常駐更新をONにしました", Toast.LENGTH_SHORT).show()
+            } else {
+                WidgetUpdateService.stop(this)
+                Toast.makeText(this, "リアルタイム常駐更新をOFFにしました", Toast.LENGTH_SHORT).show()
+            }
+            mainHandler.postDelayed({ updateDiagnosticStatus() }, 300L)
+        }
+
         if (repo.shouldTriggerAutoSync(LocalDate.now())) {
             syncOfficialData(manual = false)
         }
@@ -86,8 +104,13 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         currentDirection = repo.getSelectedDirection()
+        if (repo.isRealtimeServiceEnabled() && !WidgetUpdateService.isRunning) {
+            WidgetUpdateService.start(this)
+        }
         renderScreen()
         BusWidgetProvider.updateAllWidgets(this)
+        updateDiagnosticStatus()
+        mainHandler.postDelayed({ updateDiagnosticStatus() }, 400L)
         startMinuteRefresh()
     }
 
@@ -101,11 +124,98 @@ class MainActivity : AppCompatActivity() {
         val runnable = object : Runnable {
             override fun run() {
                 renderScreen()
+                updateDiagnosticStatus()
                 mainHandler.postDelayed(this, 30_000L)
             }
         }
         tickRunnable = runnable
         mainHandler.postDelayed(runnable, 30_000L)
+    }
+
+    private fun updateDiagnosticStatus() {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val exactAllowed = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val batteryIgnored = powerManager.isIgnoringBatteryOptimizations(packageName)
+        val serviceEnabled = repo.isRealtimeServiceEnabled()
+        val serviceRunning = WidgetUpdateService.isRunning
+
+        val diagText = buildString {
+            append("正確なアラーム権限: ").append(if (exactAllowed) "許可済み ✓" else "未許可（ボタンを押して許可）").append("
+")
+            append("電池最適化の除外: ").append(if (batteryIgnored) "許可済み ✓" else "未設定（推奨）").append("
+")
+            append("リアルタイム常駐 (ColorOS対策): ").append(
+                when {
+                    serviceRunning -> "稼働中 ✓（毎分即時更新）"
+                    serviceEnabled -> "起動待機中"
+                    else -> "OFF"
+                }
+            )
+        }
+        findViewById<TextView>(R.id.tv_update_diag).text = diagText
+
+        val toggleBtn = findViewById<Button>(R.id.btn_toggle_realtime)
+        toggleBtn.text = if (serviceEnabled) "常駐: ON" else "常駐: OFF"
+        toggleBtn.backgroundTintList = ContextCompat.getColorStateList(
+            this,
+            if (serviceEnabled) R.color.royal_blue else R.color.tab_inactive_bg
+        )
+        toggleBtn.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (serviceEnabled) R.color.white else R.color.text_muted
+            )
+        )
+    }
+
+    private fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            if (alarmManager.canScheduleExactAlarms()) {
+                Toast.makeText(this, "正確なアラーム権限はすでに許可済みです ✓", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val intents = listOf(
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")),
+                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM),
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            )
+            for (intent in intents) {
+                try {
+                    startActivity(intent)
+                    return
+                } catch (_: Exception) {
+                }
+            }
+            Toast.makeText(this, "設定画面を開けませんでした（常駐モードで毎分更新されます）", Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(this, "このAndroidバージョンでは追加許可は不要です", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun requestIgnoreBatteryOptimizations() {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (powerManager.isIgnoringBatteryOptimizations(packageName)) {
+            Toast.makeText(this, "電池の最適化はすでに解除済みです ✓", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {
+                Toast.makeText(this, "端末のバッテリー設定からバックグラウンド実行を許可してください", Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun syncOfficialData(manual: Boolean) {
@@ -128,27 +238,6 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "取得に失敗しました（ネット接続を確認してください）", Toast.LENGTH_SHORT).show()
                 }
             }
-        }
-    }
-
-    private fun openExactAlarmSettings() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            if (alarmManager.canScheduleExactAlarms()) {
-                Toast.makeText(this, "正確な時刻更新はすでに許可されています", Toast.LENGTH_SHORT).show()
-            } else {
-                try {
-                    val intent = Intent(
-                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                        Uri.parse("package:$packageName")
-                    )
-                    startActivity(intent)
-                } catch (_: Exception) {
-                    Toast.makeText(this, "この端末では画面点灯時・毎分クロックで自動更新されます", Toast.LENGTH_LONG).show()
-                }
-            }
-        } else {
-            Toast.makeText(this, "このAndroidバージョンでは追加許可は不要です", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -291,7 +380,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 minutesContainer.addView(noneTv)
             } else {
-                // Chunk into rows of max 6 chips so nothing wraps off-screen
                 val chunks = departures.chunked(6)
                 for ((chunkIdx, chunk) in chunks.withIndex()) {
                     val lineLayout = LinearLayout(this).apply {

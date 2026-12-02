@@ -29,7 +29,7 @@
                     android:id="@+id/tv_today_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2026年12月1日 (火)"
+                    android:text="2026年12月2日 (水)"
                     android:textColor="@color/ice_blue_border"
                     android:textSize="12sp" />
 
@@ -224,7 +224,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="16dp">
+            android:paddingBottom="18dp">
 
             <LinearLayout
                 android:id="@+id/timetable_container"
@@ -232,10 +232,91 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <!-- Widget Update Status & Permission Controls (v4) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:background="@drawable/bg_timetable_row"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ウィジェット自動更新の設定 (v1.4)"
+                    android:textColor="@color/navy_dark"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_update_diag"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="正確なアラーム: 確認中
+電池最適化の除外: 確認中
+リアルタイム常駐: 確認中"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_alarm_perm"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/ice_blue"
+                        android:minWidth="0dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="アラーム権限"
+                        android:textColor="@color/royal_blue"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_battery_opt"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/ice_blue"
+                        android:minWidth="0dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="電池最適化解除"
+                        android:textColor="@color/royal_blue"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_toggle_realtime"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/royal_blue"
+                        android:minWidth="0dp"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp"
+                        android:text="常駐: ON"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal">
 
                 <Button
@@ -251,22 +332,11 @@
                     android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_alarm_perm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:layout_marginEnd="6dp"
-                    android:backgroundTint="@color/white"
-                    android:text="更新権限"
-                    android:textColor="@color/royal_blue"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <Button
                     android:id="@+id/btn_open_official"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
                     android:backgroundTint="@color/white"
-                    android:text="公式HP"
+                    android:text="公式HPを開く"
                     android:textColor="@color/royal_blue"
                     android:textSize="12sp"
                     android:textStyle="bold" />

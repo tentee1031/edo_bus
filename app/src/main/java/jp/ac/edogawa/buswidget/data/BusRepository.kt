@@ -21,6 +21,15 @@ class BusRepository(context: Context) {
         private const val KEY_LAST_SYNC_TIME = "last_sync_time"
         private const val KEY_SELECTED_DIRECTION = "selected_direction"
         private const val KEY_LAST_SYNC_ATTEMPT_EPOCH = "last_sync_attempt_epoch"
+        private const val KEY_REALTIME_SERVICE_ENABLED = "realtime_service_enabled"
+    }
+
+    fun isRealtimeServiceEnabled(): Boolean {
+        return prefs.getBoolean(KEY_REALTIME_SERVICE_ENABLED, true)
+    }
+
+    fun setRealtimeServiceEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_REALTIME_SERVICE_ENABLED, enabled).apply()
     }
 
     fun getSelectedDirection(): Direction {

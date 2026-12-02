@@ -46,7 +46,6 @@ class BusWidgetProvider : AppWidgetProvider() {
             val today = LocalDate.now()
             val now = LocalTime.now()
 
-            // If today's schedule is missing in cache, trigger background sync once
             if (repo.shouldTriggerAutoSync(today)) {
                 val request = OneTimeWorkRequestBuilder<ScheduleSyncWorker>().build()
                 WorkManager.getInstance(context).enqueue(request)
@@ -199,7 +198,7 @@ class BusWidgetProvider : AppWidgetProvider() {
             val calendar = Calendar.getInstance().apply {
                 add(Calendar.MINUTE, 1)
                 set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 500)
+                set(Calendar.MILLISECOND, 250)
             }
 
             try {
@@ -221,6 +220,11 @@ class BusWidgetProvider : AppWidgetProvider() {
         scheduleNextMinuteTick(context)
     }
 
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetUpdateService.stop(context)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
@@ -234,9 +238,15 @@ class BusWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED,
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                updateAllWidgets(context)
+            }
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 updateAllWidgets(context)
+                if (BusRepository(context).isRealtimeServiceEnabled()) {
+                    WidgetUpdateService.start(context)
+                }
             }
         }
     }

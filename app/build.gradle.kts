@@ -11,8 +11,8 @@ android {
         applicationId = "jp.ac.edogawa.buswidget"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.4.0"
     }
 
     buildTypes {
