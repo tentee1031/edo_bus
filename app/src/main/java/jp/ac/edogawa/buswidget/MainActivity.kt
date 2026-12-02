@@ -145,10 +145,8 @@ class MainActivity : AppCompatActivity() {
         val serviceRunning = WidgetUpdateService.isRunning
 
         val diagText = buildString {
-            append("正確なアラーム権限: ").append(if (exactAllowed) "許可済み ✓" else "未許可（ボタンを押して許可）").append("
-")
-            append("電池最適化の除外: ").append(if (batteryIgnored) "許可済み ✓" else "未設定（推奨）").append("
-")
+            appendLine("正確なアラーム権限: " + if (exactAllowed) "許可済み ✓" else "未許可（ボタンを押して許可）")
+            appendLine("電池最適化の除外: " + if (batteryIgnored) "許可済み ✓" else "未設定（推奨）")
             append("リアルタイム常駐 (ColorOS対策): ").append(
                 when {
                     serviceRunning -> "稼働中 ✓（毎分即時更新）"
