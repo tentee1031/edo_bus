@@ -251,11 +251,22 @@
                     android:textStyle="bold" />
 
                 <Button
+                    android:id="@+id/btn_alarm_perm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="6dp"
+                    android:backgroundTint="@color/white"
+                    android:text="更新権限"
+                    android:textColor="@color/royal_blue"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <Button
                     android:id="@+id/btn_open_official"
                     android:layout_width="wrap_content"
                     android:layout_height="42dp"
                     android:backgroundTint="@color/white"
-                    android:text="公式HPを開く"
+                    android:text="公式HP"
                     android:textColor="@color/royal_blue"
                     android:textSize="12sp"
                     android:textStyle="bold" />

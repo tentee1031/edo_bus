@@ -5,7 +5,11 @@ import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
+import android.app.AlarmManager
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
@@ -69,6 +73,10 @@ class MainActivity : AppCompatActivity() {
             requestPinWidget()
         }
 
+        findViewById<Button>(R.id.btn_alarm_perm).setOnClickListener {
+            openExactAlarmSettings()
+        }
+
         // Auto-sync if today's date isn't cached yet
         if (repo.shouldTriggerAutoSync(LocalDate.now())) {
             syncOfficialData(manual = false)
@@ -120,6 +128,27 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "取得に失敗しました（ネット接続を確認してください）", Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+
+    private fun openExactAlarmSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            if (alarmManager.canScheduleExactAlarms()) {
+                Toast.makeText(this, "正確な時刻更新はすでに許可されています", Toast.LENGTH_SHORT).show()
+            } else {
+                try {
+                    val intent = Intent(
+                        Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    Toast.makeText(this, "この端末では画面点灯時・毎分クロックで自動更新されます", Toast.LENGTH_LONG).show()
+                }
+            }
+        } else {
+            Toast.makeText(this, "このAndroidバージョンでは追加許可は不要です", Toast.LENGTH_SHORT).show()
         }
     }
 
